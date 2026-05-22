@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Corte de Caja"/>
 <title>Corte de Caja</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Courier New',monospace;-webkit-tap-highlight-color:transparent;}
@@ -15,243 +17,249 @@ h1{font-size:24px;margin-bottom:4px;color:#a78bfa;}
 .input{width:100%;padding:12px;background:#0f0f13;border:1px solid #333;border-radius:8px;color:#fff;font-size:15px;margin-bottom:10px;}
 textarea.input{min-height:110px;resize:vertical;}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.result{line-height:2;font-size:15px;}
-.total{font-size:22px;color:#4ade80;font-weight:bold;margin-top:10px;}
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #2a2a36;font-size:15px;}
+.result-row:last-child{border-bottom:none;}
+.result-label{color:#999;}
+.result-value{font-weight:bold;color:#f3f3f3;}
+.result-final{display:flex;justify-content:space-between;align-items:center;padding:14px 0 4px;font-size:20px;}
+.result-final .result-label{color:#a78bfa;font-weight:bold;}
+.result-final .result-value{color:#4ade80;font-weight:bold;font-size:22px;}
 button{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;font-size:15px;font-weight:bold;cursor:pointer;margin-top:10px;}
 pre{white-space:pre-wrap;background:#111118;border:1px solid #333;padding:14px;border-radius:10px;color:#ddd;font-size:14px;line-height:1.7;margin-top:14px;}
-.small{font-size:12px;color:#666;margin-top:5px;}
-.badge{display:inline-block;background:#2a2a40;color:#c4b5fd;padding:4px 10px;border-radius:20px;font-size:12px;margin-top:6px;}
+.small{font-size:12px;color:#666;margin-top:-6px;margin-bottom:10px;}
+.placeholder-text{color:#555;font-size:14px;}
+.detalle-block{margin:6px 0 0;font-size:13px;color:#888;line-height:1.8;padding-left:8px;border-left:2px solid #2a2a36;}
 </style>
 </head>
 <body>
 <div class="container">
 
 <div class="card">
-<h1>💵 Corte de Caja</h1>
-<div class="sub">CONTROL RÁPIDO</div>
+  <h1>💵 Corte de Caja</h1>
+  <div class="sub">CONTROL RÁPIDO</div>
 
-<div class="row">
-<div>
-<div class="section-title">EFECTIVO VENDIDO</div>
-<input class="input" id="corte" placeholder="Ej. 4364.55" inputmode="text">
-</div>
-<div>
-<div class="section-title">FONDO</div>
-<input class="input" id="fondo" placeholder="Ej. 1000" inputmode="text">
-</div>
-</div>
+  <div class="row">
+    <div>
+      <div class="section-title">EFECTIVO VENDIDO</div>
+      <input class="input" id="corte" placeholder="Ej. 4364.55" inputmode="text">
+    </div>
+    <div>
+      <div class="section-title">FONDO</div>
+      <input class="input" id="fondo" placeholder="Ej. 1000" inputmode="text">
+    </div>
+  </div>
 
-<div>
-<div class="section-title">RAPPI</div>
-<input class="input" id="rappi" placeholder="Ej. 1266.30" inputmode="text">
-</div>
+  <div>
+    <div class="section-title">RAPPI</div>
+    <input class="input" id="rappi" placeholder="Ej. 1266.30" inputmode="text">
+  </div>
 
-<div>
-<div class="section-title">PAGOS CON TARJETA</div>
-<textarea class="input" id="tarjetas" placeholder="147.76&#10;551.71&#10;306.8"></textarea>
-<div class="small">Solo escribe números, el signo $ se agrega automáticamente</div>
-</div>
+  <div>
+    <div class="section-title">PAGOS CON TARJETA</div>
+    <textarea class="input" id="tarjetas" placeholder="147.76&#10;551.71&#10;306.8"></textarea>
+    <div class="small">Un monto por línea</div>
+  </div>
 
-<div>
-<div class="section-title">PROPINAS</div>
-<textarea class="input" id="propinas" placeholder="31.90&#10;72.75&#10;63.30"></textarea>
-<div class="small">Solo escribe números, el signo $ se agrega automáticamente</div>
-</div>
+  <div>
+    <div class="section-title">PROPINAS</div>
+    <textarea class="input" id="propinas" placeholder="31.90&#10;72.75&#10;63.30"></textarea>
+    <div class="small">Un monto por línea</div>
+  </div>
 
-<div>
-<div class="section-title">GASTOS</div>
-<textarea class="input" id="gastos" placeholder="380 pan&#10;34 crema"></textarea>
-<div class="small">Formato: número y descripción</div>
-</div>
+  <div>
+    <div class="section-title">GASTOS</div>
+    <textarea class="input" id="gastos" placeholder="380 pan&#10;23 4 mangos&#10;34 crema"></textarea>
+    <div class="small">Formato: monto descripción (ej: 23 4 mangos)</div>
+  </div>
 
-<button onclick="calcular()">✅ CALCULAR CORTE</button>
-<button onclick="limpiarTodo()" style="background:#1e293b;margin-top:8px;">🧹 LIMPIAR TODO</button>
+  <button onclick="calcular()">✅ CALCULAR CORTE</button>
+  <button onclick="limpiarTodo()" style="background:#1e293b;margin-top:8px;">🧹 LIMPIAR TODO</button>
 </div>
 
 <div class="card">
-<div class="section-title">RESULTADO</div>
-<div id="resultado" class="result">
-Ingresa los datos y presiona <strong>CALCULAR CORTE</strong>
-</div>
-<pre id="textoFinal" style="display:none"></pre>
-<button id="copiarBtn" onclick="copiar()" style="display:none">📋 COPIAR TEXTO</button>
-</div>
-
+  <div class="section-title">RESULTADO</div>
+  <div id="resultado">
+    <span class="placeholder-text">Ingresa los datos y presiona <strong>CALCULAR CORTE</strong></span>
+  </div>
+  <pre id="textoFinal" style="display:none"></pre>
+  <button id="copiarBtn" onclick="copiar()" style="display:none">📋 COPIAR TEXTO</button>
 </div>
 
+</div>
 <script>
-function limpiarNumero(txt){
-  const match = String(txt).match(/[0-9]+(?:\.[0-9]+)?/);
-  return match ? parseFloat(match[0]) : 0;
+// Extrae el PRIMER número de la línea como el monto
+function extraerMonto(linea) {
+  const match = String(linea).match(/^\s*([0-9]+(?:\.[0-9]+)?)/);
+  return match ? parseFloat(match[1]) : 0;
 }
 
-function sumarLineas(texto){
-  return texto
-    .split('\n')
-    .map(x=>limpiarNumero(x))
-    .reduce((a,b)=>a+b,0);
+// Extrae la descripción: todo lo que viene DESPUÉS del primer número
+function extraerDescripcion(linea) {
+  // Quita el primer número y deja el resto como descripción
+  return String(linea).replace(/^\s*[0-9]+(?:\.[0-9]+)?\s*/, '').trim();
 }
 
-function formatearLineasConSigno(texto){
+function sumarLineas(texto) {
+  return texto.split('\n').map(x => extraerMonto(x)).reduce((a,b) => a+b, 0);
+}
+
+function formatearLineasConSigno(texto) {
   return texto
     .split('\n')
     .filter(x => x.trim() !== '')
     .map(linea => {
-      const numero = limpiarNumero(linea);
-      const descripcion = linea.replace(/[0-9.,-]/g,'').trim();
-
-      if(descripcion){
-        return '$' + numero.toFixed(2) + ' (' + descripcion + ')';
-      }
-
-      return '$' + numero.toFixed(2);
+      const monto = extraerMonto(linea);
+      const desc  = extraerDescripcion(linea);
+      return desc ? '$' + monto.toFixed(2) + ' (' + desc + ')' : '$' + monto.toFixed(2);
     })
     .join('\n');
 }
 
-function formato(num){
-  return '$' + num.toLocaleString('es-MX',{
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
-  });
+function formato(num) {
+  return '$' + num.toLocaleString('es-MX', { minimumFractionDigits:2, maximumFractionDigits:2 });
 }
 
-function calcular(){
-  const corte = limpiarNumero(document.getElementById('corte').value);
-  const fondo = limpiarNumero(document.getElementById('fondo').value);
-  const rappi = limpiarNumero(document.getElementById('rappi').value);
+function calcular() {
+  const corte  = extraerMonto(document.getElementById('corte').value);
+  const fondo  = extraerMonto(document.getElementById('fondo').value);
+  const rappi  = extraerMonto(document.getElementById('rappi').value);
 
   const tarjetasTxt = document.getElementById('tarjetas').value;
   const propinasTxt = document.getElementById('propinas').value;
-  const gastosTxt = document.getElementById('gastos').value;
+  const gastosTxt   = document.getElementById('gastos').value;
 
   const totalTarjetas = sumarLineas(tarjetasTxt);
   const totalPropinas = sumarLineas(propinasTxt);
-  const totalGastos = sumarLineas(gastosTxt);
+  const totalGastos   = sumarLineas(gastosTxt);
 
-  // El corte ya representa únicamente el efectivo del día
-  // Las tarjetas y rappi solo se muestran como referencia
-  const efectivoEstimado = corte;
+  const corteFinal = corte - totalGastos - totalPropinas;
 
-  // Lo que realmente se entrega
-  const entregaFinal = corte - totalGastos - totalPropinas;
+  // Detalle de líneas para el resultado visual
+  const tarjetasLines = tarjetasTxt.split('\n').filter(x=>x.trim());
+  const propinasLines = propinasTxt.split('\n').filter(x=>x.trim());
+  const gastosLines   = gastosTxt.split('\n').filter(x=>x.trim());
+
+  const detalleHTML = (lines) => lines.map(l => {
+    const m = extraerMonto(l);
+    const d = extraerDescripcion(l);
+    return `<div>${d ? d + ' — ' : ''}${formato(m)}</div>`;
+  }).join('');
 
   document.getElementById('resultado').innerHTML = `
-    <div>💳 Tarjetas: <strong>${formato(totalTarjetas)}</strong></div>
-    <div>🛵 Rappi: <strong>${formato(rappi)}</strong></div>
-    <div>🎁 Propinas: <strong>${formato(totalPropinas)}</strong></div>
-    <div>🧾 Gastos: <strong>${formato(totalGastos)}</strong></div>
-    <div>💵 Efectivo vendido: <strong>${formato(efectivoEstimado)}</strong></div>
-    <div>🏦 Fondo: <strong>${formato(fondo)}</strong></div>
-    <div class="total">✅ Entrega final: ${formato(entregaFinal)}</div>
+    <div class="result-row">
+      <span class="result-label">🏦 Fondo</span>
+      <span class="result-value">${formato(fondo)}</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">🛵 Rappi</span>
+      <span class="result-value">${formato(rappi)}</span>
+    </div>
+    <div class="result-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+      <div style="display:flex;justify-content:space-between;width:100%;">
+        <span class="result-label">💳 Pagos con tarjeta</span>
+        <span class="result-value">${formato(totalTarjetas)}</span>
+      </div>
+      ${tarjetasLines.length ? '<div class="detalle-block">' + detalleHTML(tarjetasLines) + '</div>' : ''}
+    </div>
+    <div class="result-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+      <div style="display:flex;justify-content:space-between;width:100%;">
+        <span class="result-label">🎁 Propinas</span>
+        <span class="result-value">${formato(totalPropinas)}</span>
+      </div>
+      ${propinasLines.length ? '<div class="detalle-block">' + detalleHTML(propinasLines) + '</div>' : ''}
+    </div>
+    <div class="result-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+      <div style="display:flex;justify-content:space-between;width:100%;">
+        <span class="result-label">🧾 Gastos</span>
+        <span class="result-value">${formato(totalGastos)}</span>
+      </div>
+      ${gastosLines.length ? '<div class="detalle-block">' + detalleHTML(gastosLines) + '</div>' : ''}
+    </div>
+    <div class="result-final">
+      <span class="result-label">✅ Corte final</span>
+      <span class="result-value">${formato(corteFinal)}</span>
+    </div>
   `;
 
   const tarjetasFormateadas = formatearLineasConSigno(tarjetasTxt);
   const propinasFormateadas = formatearLineasConSigno(propinasTxt);
-  const gastosFormateados = formatearLineasConSigno(gastosTxt);
+  const gastosFormateados   = formatearLineasConSigno(gastosTxt);
 
   const texto =
 `CORTE DE CAJA
 
-`+
-`💰 Efectivo vendido: ${formato(corte)}
-`+
-`🏦 Fondo: ${formato(fondo)}
-`+
-`🛵 Rappi: ${formato(rappi)}
+🏦 Fondo: ${formato(fondo)}
+🛵 Rappi: ${formato(rappi)}
 
-`+
-`💳 Pagos con tarjeta:
-${tarjetasFormateadas}
+💳 Pagos con tarjeta:
+${tarjetasFormateadas || '—'}
 
-`+
-`🎁 Propinas:
-${propinasFormateadas}
+🎁 Propinas:
+${propinasFormateadas || '—'}
 
-`+
-`🧾 Gastos:
-${gastosFormateados}
+🧾 Gastos:
+${gastosFormateados || '—'}
 
-`+
-`💳 Total tarjetas: ${formato(totalTarjetas)}
-`+
-`🎁 Total propinas: ${formato(totalPropinas)}
-`+
-`🧾 Total gastos: ${formato(totalGastos)}
-
-`+
-`💵 Efectivo vendido: ${formato(efectivoEstimado)}
-`+
-`✅ Entrega final: ${formato(entregaFinal)}`;
+✅ Corte final: ${formato(corteFinal)}`;
 
   const pre = document.getElementById('textoFinal');
   pre.style.display = 'block';
   pre.textContent = texto;
-
   document.getElementById('copiarBtn').style.display = 'block';
 
   guardar();
 }
 
-async function copiar(){
+async function copiar() {
   const texto = document.getElementById('textoFinal').textContent;
-
-  try{
+  try {
     await navigator.clipboard.writeText(texto);
-    alert('✅ Todo el resumen fue copiado');
-  }catch(e){
+    alert('✅ Copiado');
+  } catch(e) {
     const area = document.createElement('textarea');
     area.value = texto;
     document.body.appendChild(area);
     area.select();
     document.execCommand('copy');
     document.body.removeChild(area);
-    alert('✅ Todo el resumen fue copiado');
+    alert('✅ Copiado');
   }
 }
 
-function guardar(){
+function guardar() {
   localStorage.setItem('corteCajaData', JSON.stringify({
-    corte: document.getElementById('corte').value,
-    fondo: document.getElementById('fondo').value,
-    rappi: document.getElementById('rappi').value,
+    corte:    document.getElementById('corte').value,
+    fondo:    document.getElementById('fondo').value,
+    rappi:    document.getElementById('rappi').value,
     tarjetas: document.getElementById('tarjetas').value,
     propinas: document.getElementById('propinas').value,
-    gastos: document.getElementById('gastos').value
+    gastos:   document.getElementById('gastos').value
   }));
 }
 
-function cargar(){
+function cargar() {
   const data = JSON.parse(localStorage.getItem('corteCajaData') || '{}');
-
-  document.getElementById('corte').value = data.corte || '';
-  document.getElementById('fondo').value = data.fondo || '';
-  document.getElementById('rappi').value = data.rappi || '';
+  document.getElementById('corte').value    = data.corte    || '';
+  document.getElementById('fondo').value    = data.fondo    || '';
+  document.getElementById('rappi').value    = data.rappi    || '';
   document.getElementById('tarjetas').value = data.tarjetas || '';
   document.getElementById('propinas').value = data.propinas || '';
-  document.getElementById('gastos').value = data.gastos || '';
+  document.getElementById('gastos').value   = data.gastos   || '';
 }
 
-function limpiarTodo(){
-  document.getElementById('corte').value = '';
-  document.getElementById('rappi').value = '';
-  document.getElementById('tarjetas').value = '';
-  document.getElementById('propinas').value = '';
-  document.getElementById('gastos').value = '';
-
+function limpiarTodo() {
+  ['corte','rappi','tarjetas','propinas','gastos'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
   document.getElementById('resultado').innerHTML =
-    'Ingresa los datos y presiona <strong>CALCULAR CORTE</strong>';
-
+    '<span class="placeholder-text">Ingresa los datos y presiona <strong>CALCULAR CORTE</strong></span>';
   document.getElementById('textoFinal').style.display = 'none';
-  document.getElementById('copiarBtn').style.display = 'none';
-
+  document.getElementById('copiarBtn').style.display  = 'none';
   guardar();
 }
 
-['corte','fondo','rappi','tarjetas','propinas','gastos'].forEach(id=>{
-  document.addEventListener('input',e=>{
-    if(e.target.id===id) guardar();
-  });
+['corte','fondo','rappi','tarjetas','propinas','gastos'].forEach(id => {
+  document.addEventListener('input', e => { if(e.target.id===id) guardar(); });
 });
 
 cargar();
